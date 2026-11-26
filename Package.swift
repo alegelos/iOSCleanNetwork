@@ -25,6 +25,10 @@ let package = Package(
         .target(
             name: "iOSCleanNetworkTesting",
             dependencies: ["iOSCleanNetwork"]
+        ),
+        .testTarget(
+            name: "iOSCleanNetworkTests",
+            dependencies: ["iOSCleanNetwork"]
         )
     ]
 )

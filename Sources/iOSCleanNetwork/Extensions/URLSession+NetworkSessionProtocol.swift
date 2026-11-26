@@ -4,21 +4,9 @@ extension URLSession: NetworkSessionProtocol {
 
     public func data(for apiRequestSetup: ApiSetupProtocol) async throws -> (Data, URLResponse) {
         let request = try apiRequestSetup.request
-
-        do {
-            let (data, response) = try await self.data(for: request)
-
-            let validated = try NetworkValidation.validate(
-                data: data,
-                response: response,
-                for: request
-            )
-
-            return (validated, response)
-        } catch {
-            // TODO: Log request fails
-            throw error
-        }
+        let (data, response) = try await self.data(for: request)
+        let validated = try NetworkValidation.validate(data: data, response: response)
+        return (validated, response)
     }
 
     public func dataWithUnauthorizedRefreshRetry(

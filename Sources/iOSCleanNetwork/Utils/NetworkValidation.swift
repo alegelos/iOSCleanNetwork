@@ -4,11 +4,7 @@ import Foundation
 enum NetworkValidation {
     /// Validates that `response` is 2xx, or throws the appropriate `ApiErrors`.
     /// - Returns: the original `data`.
-    static func validate(
-        data: Data,
-        response: URLResponse,
-        for request: URLRequest
-    ) throws -> Data {
+    static func validate(data: Data, response: URLResponse) throws -> Data {
         guard let http = response as? HTTPURLResponse else {
             throw ApiErrors.undefined
         }
@@ -16,10 +12,6 @@ enum NetworkValidation {
         if (200..<300).contains(code) {
             return data
         }
-
-        let dataAsString = String(data: data, encoding: String.Encoding.utf8)
-
-        // TODO: Log request fails request, response and dataAsString
 
         switch code {
         case 400:
