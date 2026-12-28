@@ -19,6 +19,8 @@
 - Compare recorded requests in fixture tests and test a planned HTTP 500
   separately from a spy failure. Update the integration skill and guide.
 - Lower the Swift tools requirement to 6.0 for the package and User example.
+- Declare macOS 12 as the minimum for the SDK's async URLSession API when
+  building on macOS. The iOS deployment target remains iOS 15.
 - `MockedURLSession` now builds the request before responding and propagates
   request construction errors. Its default fixture response has status 200
   and the request URL. An absent URL or invalid response throws `.invalidUrl`.
