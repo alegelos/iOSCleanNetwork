@@ -7,6 +7,8 @@ import Foundation
 /// - **`method`**: The HTTP verb to use (e.g. GET, POST, PUT).
 /// - **`headers`**: A dictionary of HTTP header fields; may throw if header construction fails.
 /// - **`body`**: Optional HTTP body data for the request.
+/// - **`queryItems`**: The endpoint's URL query parameters.
+/// - **`failureReporting`**: How SDK sessions report non-2xx HTTP responses. Defaults to `.apiErrors`.
 ///
 /// By conforming to `ApiSetupProtocol`, each endpoint enum centralizes its own request-building logic,
 /// ensuring consistency and reducing boilerplate in your networking client.
@@ -30,6 +32,13 @@ public protocol ApiSetupProtocol {
     /// Query items
     var queryItems: [URLQueryItem] { get }
 
+    /// How SDK sessions report non-2xx HTTP responses to this endpoint.
+    var failureReporting: HttpFailureReporting { get }
+
+}
+
+public extension ApiSetupProtocol {
+    var failureReporting: HttpFailureReporting { .apiErrors }
 }
 
 public enum HttpMethod: String {
@@ -37,4 +46,5 @@ public enum HttpMethod: String {
     case post = "POST"
     case put = "PUT"
     case patch = "PATCH"
+    case delete = "DELETE"
 }

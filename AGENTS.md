@@ -24,10 +24,11 @@ Use `skills/ioscleannetwork/SKILL.md` when generating consumer integrations.
 
 ## Verification
 
-Use a Swift 6.2+ Apple toolchain on macOS 14+. From the repository root, the deterministic
-consumer sample tests also compile both SDK products:
+Use a Swift 6.0+ Apple toolchain on macOS 14+. From the repository root, run
+the SDK tests, the deterministic consumer sample and the skill installer tests.
 
 ```sh
+swift test --triple "$(uname -m)-apple-macosx14.0"
 IOS_CLEAN_NETWORK_PATH="$PWD" swift test \
   --package-path skills/ioscleannetwork/assets/UserExample \
   --triple "$(uname -m)-apple-macosx14.0"

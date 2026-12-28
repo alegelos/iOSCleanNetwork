@@ -1,40 +1,42 @@
 import Foundation
 
-/// Shared HTTP status‐code validator that reuses your existing ApiErrors.
-enum NetworkValidation {
-    /// Validates that `response` is 2xx, or throws the appropriate `ApiErrors`.
-    /// - Returns: the original `data`.
-    static func validate(
+package enum NetworkValidation {
+    static func apiError(for statusCode: Int) -> ApiErrors {
+        switch statusCode {
+        case 400:
+            return .invalidBody
+        case 401:
+            return .unauthorized
+        case 403:
+            return .forbidden
+        case 404:
+            return .notFound
+        case 500..<600:
+            return .serverError
+        default:
+            return .undefined
+        }
+    }
+
+    package static func validate(
         data: Data,
         response: URLResponse,
-        for request: URLRequest
-    ) throws -> Data {
+        reporting: HttpFailureReporting
+    ) throws {
         guard let http = response as? HTTPURLResponse else {
             throw ApiErrors.undefined
         }
-        let code = http.statusCode
-        if (200..<300).contains(code) {
-            return data
-        }
+        guard !(200..<300).contains(http.statusCode) else { return }
 
-        let dataAsString = String(data: data, encoding: String.Encoding.utf8)
-
-        // TODO: Log request fails request, response and dataAsString
-
-        switch code {
-        case 400:
-            throw ApiErrors.invalidBody
-        case 401:
-            throw ApiErrors.unauthorized
-        case 403:
-            throw ApiErrors.forbidden
-        case 404:
-            throw ApiErrors.notFound
-        case 500..<600:
-            throw ApiErrors.serverError
-        default:
-            throw ApiErrors.undefined
+        switch reporting {
+        case .apiErrors:
+            throw apiError(for: http.statusCode)
+        case .httpFailure:
+            throw HttpFailure(response: http, body: data)
         }
     }
-    
+
+    package static func isUnauthorized(_ error: any Error) -> Bool {
+        (error as? ApiErrors) == .unauthorized || (error as? HttpFailure)?.statusCode == 401
+    }
 }

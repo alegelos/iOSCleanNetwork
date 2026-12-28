@@ -55,9 +55,10 @@ same request with `/cleannetwork:ioscleannetwork` instead of
 
 ### Update an existing GitHub installation
 
-CleanNetwork **0.4.0** bundles the iOS **1.0.5** skill. The Swift dependency
-can stay at 1.0.4. Refresh the GitHub marketplace and update the installed
-plugin in the client you use.
+Use CleanNetwork **0.5.0** for the iOS **1.1.0** skill. The new example and
+its request and response tests require iOSCleanNetwork **1.1.0** or later.
+Update your SwiftPM dependency separately. To update the plugin, refresh the
+GitHub marketplace in the client you use.
 
 **Codex**
 
@@ -138,8 +139,8 @@ location. Commit a project installation when the team should share it. Claude
 cloud project threads use account-enabled skills instead of repository skills;
 see its documentation for that distinct workflow.
 
-Download `ioscleannetwork-skill-1.0.5.zip` from
-[release 1.0.5](https://github.com/alegelos/iOSCleanNetwork/releases/tag/1.0.5). Extract
+Download `ioscleannetwork-skill-1.1.0.zip` from
+[release 1.1.0](https://github.com/alegelos/iOSCleanNetwork/releases/tag/1.1.0). Extract
 it to a temporary directory and move the complete `ioscleannetwork` folder into
 one of the locations above, without merging it into an older installation. Keep
 `SKILL.md`, `references/`, `assets/` and `agents/` together. The SDK dependency is
