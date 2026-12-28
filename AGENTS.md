@@ -11,7 +11,9 @@ Use `skills/ioscleannetwork/SKILL.md` when generating consumer integrations.
   Existing spellings such as `failingMethos` are public API, not invitations to
   silently rename them.
 - Domain inputs and outputs stay independent of transport. New examples use
-  `*Setup`, `*Provider`, request `*DTO`, response `*Response` and `.domain`.
+  `*Setup`, `*Provider`, `*RequestDTO`, `*ResponseDTO` and `.domain`. Consumer
+  integrations must follow the example's folders, names and XCTest structure
+  inside existing targets, including when migrating existing endpoints.
 - Keep examples fictional and small, with generic User/Item names and
   `example.com` URLs. Do not introduce customer, employer or reference-project
   names or credentials into documentation or examples.

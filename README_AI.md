@@ -16,6 +16,11 @@ copy skill folders into each consumer project. Install it once per agent
 environment, even if you use both SDKs. Install the SDK dependency separately
 using [the Swift package instructions](README.md#installation).
 
+The plugin bundles the skill from a pinned SDK release. To try changes from a
+local checkout before the plugin updates its copy, use the
+[standalone skill](#install-the-standalone-skill-alternative) and select it
+explicitly in a new session.
+
 Run the commands for your client in a terminal with its CLI installed.
 Codex needs a version that supports `codex plugin`.
 
@@ -30,8 +35,8 @@ Start a new Codex session in your **consumer app or SDK**, then send:
 
 ```text
 $cleannetwork:ioscleannetwork Implement GET /users/{id} using the API contract
-and JSON below. Check the resolved SDK version, follow this project's existing
-structure, map the response to Domain and add relevant tests.
+and JSON below. Check the resolved SDK version. Use the skill's fixed folders,
+type names, DTO mappings and XCTest tests inside the existing targets.
 ```
 
 Append your endpoint contract and representative JSON to that request. You can
@@ -47,6 +52,29 @@ claude plugin install cleannetwork@cleannetwork-tools --scope user
 Start a new Claude Code session in the **consumer app or SDK**, then send the
 same request with `/cleannetwork:ioscleannetwork` instead of
 `$cleannetwork:ioscleannetwork`.
+
+### Update an existing GitHub installation
+
+CleanNetwork **0.4.0** bundles the iOS **1.0.5** skill. The Swift dependency
+can stay at 1.0.4. Refresh the GitHub marketplace and update the installed
+plugin in the client you use.
+
+**Codex**
+
+```sh
+codex plugin marketplace upgrade cleannetwork-tools
+codex plugin add cleannetwork@cleannetwork-tools
+```
+
+**Claude Code** (user scope)
+
+```sh
+claude plugin marketplace update cleannetwork-tools
+claude plugin update cleannetwork@cleannetwork-tools --scope user
+```
+
+Start a new session and check the plugin version and the loaded skill's
+`api-baseline`. A standalone skill or an account ZIP has its own update path.
 
 ### Check the installation
 
@@ -110,8 +138,8 @@ location. Commit a project installation when the team should share it. Claude
 cloud project threads use account-enabled skills instead of repository skills;
 see its documentation for that distinct workflow.
 
-You can also download `ioscleannetwork-skill-1.0.4.zip` from this SDK's
-[release](https://github.com/alegelos/iOSCleanNetwork/releases/tag/1.0.4). Extract
+Download `ioscleannetwork-skill-1.0.5.zip` from
+[release 1.0.5](https://github.com/alegelos/iOSCleanNetwork/releases/tag/1.0.5). Extract
 it to a temporary directory and move the complete `ioscleannetwork` folder into
 one of the locations above, without merging it into an older installation. Keep
 `SKILL.md`, `references/`, `assets/` and `agents/` together. The SDK dependency is
@@ -128,8 +156,8 @@ In a Codex client that supports `$` skill mentions, start with:
 
 ```text
 Use $ioscleannetwork to implement this endpoint in the current app.
-Follow the app's existing structure. Here are the HTTP method, path,
-request/response examples and authentication requirements: ...
+Use the skill's fixed folders, names and XCTest structure inside the existing
+targets. The endpoint contract, authentication and JSON examples follow.
 ```
 
 Use the skill selector in clients with a different invocation UI. Automatic
@@ -143,9 +171,11 @@ existing `AGENTS.md` (adjust the path if you chose another location):
 ## Networking
 
 For endpoint integrations using iOSCleanNetwork, use the ioscleannetwork skill.
-Read `.agents/skills/ioscleannetwork/SKILL.md` and its relevant references before
-implementing the integration. Check the SDK version resolved by this project.
-Keep domain inputs and outputs separate from transport DTOs and responses.
+Read `.agents/skills/ioscleannetwork/SKILL.md`, the entire integration guide
+and the complete example, including the manifest, sources, tests and fixtures.
+Check the resolved SDK version. Use the skill's fixed folders, names and test
+structure inside the existing targets, even if the project already has a
+networking layer. Keep Domain independent of transport.
 ```
 
 The `AGENTS.md` in the SDK repository guides work **in this repository**; it
@@ -156,25 +186,21 @@ recognized project instruction file.
 
 ## How the skill works
 
-`SKILL.md` supplies a name, a description of when to use the workflow, and the
-integration steps. The agent can discover that description, then read the full
-instructions and the linked guide/example when relevant. Explicit activation
-helps ensure that this SDK's workflow is selected. It is reusable context for the
-coding agent, not a runtime SDK plugin or an automatic code generator.
+The skill description helps the agent select the workflow. Before writing code
+the agent reads the entrypoint, the whole integration guide and every file of
+the User example. The example defines the result for new calls and migrations.
 
-After installation, start a new session if the skill is absent from the selector.
-Ask the agent to identify the loaded skill and SDK version, then give it a small
-endpoint contract with request/response JSON. Check that it follows the app's
-structure, maps transport types to Domain and runs appropriate tests. Successful
-skill discovery alone does not prove that the generated integration is correct.
+If the skill is missing from the selector, start a new session. Ask which
+skill and SDK version the agent loaded. Give it a small endpoint contract
+and check the generated paths, DTOs, Domain mapping and XCTest cases against
+the example. Review the build and test results.
 
 ## Without installing a skill
 
-Give the agent the SDK repository and explicitly ask it to read
-`skills/ioscleannetwork/SKILL.md`, then the linked integration guide and relevant
-example files. Ensure it can access those files. For a versioned SDK dependency,
-use guidance compatible with the version you resolved, rather than assuming a
-moving default branch describes every release.
+Give the agent access to the SDK repository. Ask it to read
+`skills/ioscleannetwork/SKILL.md`, the complete linked guide and the entire
+example before writing code. Use guidance compatible with the resolved SDK
+version.
 
 ## Inputs and expected result
 
@@ -183,10 +209,11 @@ base URL and authentication requirements, plus access to the consumer project
 when you want an in-place integration. Examples alone do not prove that a field
 is always present; use the API contract for required/optional fields.
 
-The agent should adapt the existing app and generate the necessary domain
-contract/models, Setup, Provider, transport types, mappings and relevant tests.
-It should ask only for information that materially blocks correct behavior,
-and report what it actually compiled or tested.
+Expect the skill's fixed structure inside the project's targets, with nested
+DTOs, a Domain protocol, a service Setup and provider, JSON fixtures, both
+spies and XCTest tests. A new endpoint is wired through composition. For an
+existing call, the agent compares failure handling before switching callers
+and reports any unwired provider, missing dependency or unverified behavior.
 
 Use a ZIP when you request a standalone file deliverable. When working in a
 checkout, the deliverable is the implemented and validated change in that

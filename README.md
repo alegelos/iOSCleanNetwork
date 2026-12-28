@@ -54,8 +54,8 @@ resolved by your app before adapting them.
 | Domain model | Values used by the feature | `User`, `NewUser` |
 | Domain protocol | Operations with domain inputs and outputs | `UserProviderProtocol` |
 | Setup | URL, method, headers, query and encoded body | `UserAPISetup` |
-| Request DTO | The API's request payload shape | `CreateUserDTO` |
-| Response | The API's response payload shape and `.domain` mapping | `UserResponse` |
+| Request DTO | The API's request payload shape | `CreateUserRequestDTO` |
+| Response DTO | The API's response payload shape and `.domain` mapping | `UserResponseDTO` |
 | Provider | Convert input, execute with an injected session, decode and map | `UserAPIProvider` |
 | Test session | Load a response fixture instead of making a network call | `MockedURLSession` |
 
@@ -73,34 +73,34 @@ let user = try await provider.getUser(id: 1)
 let createdUser = try await provider.createUser(NewUser(name: "Sam"))
 ```
 
-Its `UserDomain` target has no dependency on the SDK or the `UserData` target.
-Inside Data, the provider encodes `CreateUserDTO` with `try`, sends a
-`UserAPISetup` through `session.data(for:)`, decodes `UserResponse`, then returns
-`response.domain`. The GET operation needs no request body or request DTO.
+The example has one source target, `UserExample`. Domain imports only Foundation.
+The provider converts `NewUser` to `UserAPISetup.CreateUserRequestDTO`. The Setup
+encodes the POST body. Both operations use `session.data(for:)`, decode
+`UserAPISetup.UserResponseDTO` and return `responseDTO.domain`. The GET has no
+body.
 
-Use your app's established folder structure. For a new integration, keep
-Domain models/protocols in Domain and Setup/Provider/DTO/Response types in Data.
-The example's small, separate targets make that boundary verifiable; separate
-targets are not required for every application.
+Use the example's Domain, Data and Composition folders inside the owning target
+and its test layout in the unit-test target. For migrations, place the new code
+beside the current networking layer and check the
+[migration rules](skills/ioscleannetwork/references/integration.md#migrating-an-endpoint-the-host-already-calls)
+before connecting callers.
 
 ## JSON fixtures and tests
 
-The example's test-only extension maps each Setup case to a fixture filename
-and sets `jsonBundle` to `.module`. Its test target declares the JSON directory
-as SwiftPM resources. Both parts are necessary: the default bundle in
-`URLSessionSetupProtocol` is `.main`.
+The test-only Setup extension selects a JSON file for each case. The example
+processes `Data/Providers/UserAPI/Jsons` as SwiftPM test resources and overrides
+the default `.main` bundle with `.module`.
 
-Tests exercise the production provider with `MockedURLSession` and assert the
-mapped Domain result. Separate tests inspect `setup.request` for URL, HTTP
-method, headers and body. Loading a fixture does not validate request building
-or simulate HTTP status codes.
+[UserAPIProviderTests.swift](skills/ioscleannetwork/assets/UserExample/Tests/UserExampleTests/Data/Providers/UserAPI/UserAPIProviderTests.swift)
+contains five XCTest cases. Two inspect `try setup.request` for the URL, method,
+headers and body. Two run the real provider with `MockedURLSession()` and check
+the complete Domain result and calls. One checks an injected failure.
+`UserProviderSpy` records calls and injects errors. `UserExampleServiceProviderSpy`
+wraps it and asserts invocation counts with XCTest. Loading a fixture does not
+exercise request construction or HTTP status validation.
 
-The example also includes a handwritten provider spy. It records calls, can
-inject an error, and otherwise forwards to the wrapped provider. The SDK
-provides `ProviderSpyProtocol`, not your feature-specific spy classes.
-
-See the [testing guidance](skills/ioscleannetwork/references/integration.md)
-for Xcode bundles, failure cases, spies and testing presentation separately.
+See the [testing guidance](skills/ioscleannetwork/references/integration.md#tests)
+for fixture bundles, request assertions and spies.
 
 ## Run the example
 
@@ -112,9 +112,9 @@ IOS_CLEAN_NETWORK_PATH="$PWD" swift test \
   --triple "$(uname -m)-apple-macosx14.0"
 ```
 
-The explicit host target supplies the macOS availability needed by the SDK
-and the testing toolchain. This is a host test of the shared
-code, not an iOS simulator test or a new platform support guarantee.
+This runs the shared code on macOS. If Command Line Tools build a dependency
+for an older macOS target despite the explicit triple, use full Xcode as
+described below. Run the simulator separately for iOS validation.
 
 For an iOS simulator, open the example's `Package.swift` in Xcode, select the
 `UserExample` scheme and an available iOS simulator, then run the tests. Without
