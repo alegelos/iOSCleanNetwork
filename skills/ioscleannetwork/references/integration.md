@@ -562,7 +562,10 @@ Forward Domain methods and expose `resetAllCounters()`, `failingMethods` and
 records Swift Testing issues and expects zero for every unlisted method.
 The XCTest service spy instead reads `invocationsCount[methodKey, default: 0]`
 and uses `XCTAssertEqual` with the caller's file and line for each supplied
-expectation. Include explicit zero counts when needed.
+expectation. Group all expectations for a provider in one argument, as in
+`service.assertExpectedInvocations(.user(.getUser, .createUser))`. The example
+keeps only the last group if the same provider appears twice. Include explicit
+zero counts when needed.
 
 If presentation code later needs tests, wrap a Domain stub in the same service
 spy. Do not add presentation tests during this integration.
