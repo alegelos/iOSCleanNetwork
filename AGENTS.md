@@ -24,10 +24,11 @@ Use `skills/ioscleannetwork/SKILL.md` when generating consumer integrations.
 
 ## Verification
 
-Use a Swift 6.2+ Apple toolchain on macOS 14+. From the repository root, the deterministic
-consumer sample tests also compile both SDK products:
+Use a Swift 6.0+ Apple toolchain on macOS 14+. From the repository root, run
+the SDK tests, the deterministic consumer sample and the skill installer tests.
 
 ```sh
+swift test --triple "$(uname -m)-apple-macosx14.0"
 IOS_CLEAN_NETWORK_PATH="$PWD" swift test \
   --package-path skills/ioscleannetwork/assets/UserExample \
   --triple "$(uname -m)-apple-macosx14.0"
@@ -39,6 +40,11 @@ default dependency is remote; set `IOS_CLEAN_NETWORK_PATH` to test this checkout
 If necessary, choose Xcode per command with `DEVELOPER_DIR` rather than changing
 the user's global developer directory. These tests use fictional fixtures and
 have no production access.
+
+When cross-compiling for the iOS simulator with SwiftPM 6.0, use the
+simulator platform's developer framework search path as shown in
+`.github/workflows/tests.yml`. The testing product imports Swift Testing.
+Also build the example's iOS tests with Xcode to check normal client linkage.
 
 For guidance or example changes, also review API/version claims, Markdown links,
 the skill description's scope and a standalone installation. For substantive

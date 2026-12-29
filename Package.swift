@@ -1,4 +1,4 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.0
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
@@ -6,7 +6,8 @@ import PackageDescription
 let package = Package(
     name: "iOSCleanNetwork",
     platforms: [
-        .iOS(.v15)
+        .iOS(.v15),
+        .macOS(.v12)
     ],
     products: [
         .library(
@@ -24,7 +25,15 @@ let package = Package(
         ),
         .target(
             name: "iOSCleanNetworkTesting",
-            dependencies: ["iOSCleanNetwork"]
+            dependencies: ["iOSCleanNetwork"],
+            linkerSettings: [
+                .linkedFramework("Testing", .when(platforms: [.iOS]))
+            ]
+        ),
+        .testTarget(
+            name: "iOSCleanNetworkTests",
+            dependencies: ["iOSCleanNetwork", "iOSCleanNetworkTesting"],
+            resources: [.process("Fixtures")]
         )
     ]
 )

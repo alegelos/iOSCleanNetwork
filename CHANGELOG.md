@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.1.0 — 2026-12-29
+
+**Added**
+
+- Set `failureReporting` to `.httpFailure` on a Setup to receive `HttpFailure`
+  with the exact status, body, response and matching `ApiErrors` value.
+  Both SDK sessions refresh once on either form of unauthorized error when
+  using the token refresh helper.
+- Send DELETE requests with `HttpMethod.delete`.
+- Plan responses with `MockedURLSession.enqueue` and inspect `receivedRequests`.
+- Add SDK tests and CI for the default Xcode toolchain and Xcode 16.0.
+
+**Changed**
+
+- Expose feature spies through the example's service spy. Its XCTest assertion
+  adds repeated counts and checks unlisted methods and providers for zero calls.
+- Compare recorded requests in fixture tests and test a planned HTTP 500
+  separately from a spy failure. Update the integration skill and guide.
+- Lower the Swift tools requirement to 6.0 for the package and User example.
+- Declare macOS 12 as the minimum for the SDK's async URLSession API when
+  building on macOS. The iOS deployment target remains iOS 15.
+- `MockedURLSession` now builds the request before responding and propagates
+  request construction errors. Its default fixture response has status 200
+  and the request URL. An absent URL or invalid response throws `.invalidUrl`.
+
+**Note**
+
+- Exhaustive switches over `HttpMethod` without a default must handle `.delete`.
+
 ## 1.0.5 — 2026-12-28
 
 - Define a fixed consumer layout, DTO names and XCTest pattern in the iOS

@@ -4,7 +4,7 @@ A small Swift networking SDK for applications that keep endpoint configuration,
 transport models and domain models separate. Use the same provider with a real
 session in production and JSON fixtures in tests.
 
-Requires **Swift 6.2+** and **iOS 15+**. All examples use fictional users and
+Requires **Swift 6.0+** and **iOS 15+**. All examples use fictional users and
 `example.com`; they do not call a working service.
 
 ## Start here
@@ -27,7 +27,7 @@ the skill is installed outside this repository.
 Add the package to your application's Swift package dependencies:
 
 ```swift
-.package(url: "https://github.com/alegelos/iOSCleanNetwork", from: "1.0.4")
+.package(url: "https://github.com/alegelos/iOSCleanNetwork", from: "1.1.0")
 ```
 
 Add the runtime product to the target that implements your providers:
@@ -44,7 +44,7 @@ Add the test support product to your test target:
 
 In Xcode, use **File > Add Package Dependencies**, then select the appropriate
 product for each target. Keep your existing dependency if the SDK is already
-integrated. These examples use the API available in **1.0.4**; check the version
+integrated. These examples use the API available in **1.1.0**; check the version
 resolved by your app before adapting them.
 
 ## How an integration fits together
@@ -57,7 +57,7 @@ resolved by your app before adapting them.
 | Request DTO | The API's request payload shape | `CreateUserRequestDTO` |
 | Response DTO | The API's response payload shape and `.domain` mapping | `UserResponseDTO` |
 | Provider | Convert input, execute with an injected session, decode and map | `UserAPIProvider` |
-| Test session | Load a response fixture instead of making a network call | `MockedURLSession` |
+| Test session | Record requests and return fixtures or planned responses | `MockedURLSession` |
 
 The SDK supplies the protocols, `URLSession` integration, HTTP validation,
 optional unauthorized retry helper and test utilities. You implement the
@@ -92,19 +92,24 @@ processes `Data/Providers/UserAPI/Jsons` as SwiftPM test resources and overrides
 the default `.main` bundle with `.module`.
 
 [UserAPIProviderTests.swift](skills/ioscleannetwork/assets/UserExample/Tests/UserExampleTests/Data/Providers/UserAPI/UserAPIProviderTests.swift)
-contains five XCTest cases. Two inspect `try setup.request` for the URL, method,
-headers and body. Two run the real provider with `MockedURLSession()` and check
-the complete Domain result and calls. One checks an injected failure.
-`UserProviderSpy` records calls and injects errors. `UserExampleServiceProviderSpy`
-wraps it and asserts invocation counts with XCTest. Loading a fixture does not
-exercise request construction or HTTP status validation.
+contains six XCTest cases. Two inspect `try setup.request` for the URL, method,
+headers and body. Two run the real provider with `MockedURLSession()` and
+compare the complete Domain value, the recorded request and the invocation
+counts. The POST test also checks the body bytes. A planned HTTP 500 exercises
+the provider and its error propagation. An injected spy error stops the call
+before it reaches the provider.
+
+`UserExampleServiceProviderSpy` exposes the feature spy as `service.user`.
+Its strict XCTest assertion adds repeated expectations and checks every
+method, expecting zero calls for omissions. Each provider has its own
+`MockedURLSession` with `receivedRequests` and `enqueue` for planned responses.
 
 See the [testing guidance](skills/ioscleannetwork/references/integration.md#tests)
 for fixture bundles, request assertions and spies.
 
 ## Run the example
 
-From this SDK checkout, on macOS 14+ with a Swift 6.2+ toolchain:
+From this SDK checkout, on macOS 14+ with a Swift 6.0+ toolchain:
 
 ```sh
 IOS_CLEAN_NETWORK_PATH="$PWD" swift test \
@@ -118,7 +123,7 @@ described below. Run the simulator separately for iOS validation.
 
 For an iOS simulator, open the example's `Package.swift` in Xcode, select the
 `UserExample` scheme and an available iOS simulator, then run the tests. Without
-`IOS_CLEAN_NETWORK_PATH`, the example resolves the public package from 1.0.4.
+`IOS_CLEAN_NETWORK_PATH`, the example resolves the public package from 1.1.0.
 Set that variable when validating changes in a local SDK checkout.
 
 If a full Xcode installation is not your selected toolchain, prefix terminal
@@ -130,9 +135,16 @@ the path for your installation).
 Authentication is supplied by your application. For token-based APIs,
 `dataWithUnauthorizedRefreshRetry(apiAccessProvider:buildEndpoint:)` can obtain
 a token, rebuild the Setup after a forced refresh and retry once after
-`ApiErrors.unauthorized`. It does not implement token storage or an OAuth flow.
+`ApiErrors.unauthorized` or an `HttpFailure` with status 401. This includes errors
+from the initial token request. The helper does not implement token storage or
+an OAuth flow.
 
-The current `HttpMethod` cases are GET, POST, PUT and PATCH. Inspect the installed
+By default, non-2xx HTTP responses throw the existing `ApiErrors` values.
+Consumers that need the status code and the error body can set the Setup's
+`failureReporting` to `.httpFailure`. Catch `HttpFailure` to read `statusCode`,
+`body`, `response` (including headers) and the corresponding `apiError`.
+
+The current `HttpMethod` cases are GET, POST, PUT, PATCH and DELETE. Inspect the installed
 SDK before requesting other verbs. Decoder configuration, empty responses and
 API-specific error bodies remain the consumer's responsibility. The
 [integration guide](skills/ioscleannetwork/references/integration.md) describes

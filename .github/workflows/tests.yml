@@ -1,0 +1,75 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  current:
+    name: Default Xcode
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test SDK
+        run: swift test --triple "$(uname -m)-apple-macosx14.0"
+      - name: Build both products for iOS Simulator
+        run: swift build --triple "$(uname -m)-apple-ios15.0-simulator" --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)"
+      - name: Test UserExample
+        run: IOS_CLEAN_NETWORK_PATH="$PWD" swift test --package-path skills/ioscleannetwork/assets/UserExample --triple "$(uname -m)-apple-macosx14.0"
+      - name: Test the skill installer
+        run: python3 -m unittest discover -s scripts/tests
+
+  swift-6-0:
+    name: Xcode 16.0
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.0.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          xcodebuild -version | grep -Fx 'Xcode 16.0'
+          swift --version | grep -E 'Apple Swift version 6\.0([. ]|$)'
+      - name: Build SDK
+        run: swift build --triple "$(uname -m)-apple-macosx14.0"
+      - name: Test SDK
+        run: swift test --triple "$(uname -m)-apple-macosx14.0"
+      - name: Build both products for iOS Simulator
+        # SwiftPM 6.0 needs the simulator platform's developer frameworks
+        # on its search path when cross-compiling the Testing import.
+        run: |
+          platform="$(xcrun --sdk iphonesimulator --show-sdk-platform-path)"
+          swift build --triple "$(uname -m)-apple-ios15.0-simulator" \
+            --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+            -Xswiftc "-F$platform/Developer/Library/Frameworks"
+      - name: Build and test UserExample
+        run: |
+          export IOS_CLEAN_NETWORK_PATH="$PWD"
+          swift build --package-path skills/ioscleannetwork/assets/UserExample --triple "$(uname -m)-apple-macosx14.0"
+          swift test --package-path skills/ioscleannetwork/assets/UserExample --triple "$(uname -m)-apple-macosx14.0"
+
+  ios-consumer:
+    # Xcode 16.4 exposes a generic simulator destination on this image.
+    # Compile and link the consumer without depending on a booted device.
+    name: iOS Simulator (Xcode 16.4)
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build UserExample and link its iOS test bundle
+        run: |
+          xcodebuild -version
+          export IOS_CLEAN_NETWORK_PATH="$PWD"
+          cd skills/ioscleannetwork/assets/UserExample
+          xcodebuild build-for-testing -scheme UserExample \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/UserExample"
