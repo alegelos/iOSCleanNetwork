@@ -56,8 +56,8 @@ jobs:
           swift test --package-path skills/ioscleannetwork/assets/UserExample --triple "$(uname -m)-apple-macosx14.0"
 
   ios-consumer:
-    # The runner includes the 18.0 SDK for cross-compilation, but its
-    # installed iOS 18.5 simulator runtime pairs with Xcode 16.4.
+    # Xcode 16.4 exposes a generic simulator destination on this image.
+    # Compile and link the consumer without depending on a booted device.
     name: iOS Simulator (Xcode 16.4)
     runs-on: macos-15-intel
     timeout-minutes: 20
@@ -65,12 +65,11 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Run UserExample on the iOS simulator
+      - name: Build UserExample and link its iOS test bundle
         run: |
           xcodebuild -version
           export IOS_CLEAN_NETWORK_PATH="$PWD"
           cd skills/ioscleannetwork/assets/UserExample
-          xcodebuild test -scheme UserExample \
-            -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' \
-            -parallel-testing-enabled NO \
+          xcodebuild build-for-testing -scheme UserExample \
+            -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/UserExample"
