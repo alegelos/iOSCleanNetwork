@@ -3,7 +3,7 @@ import iOSCleanNetwork
 import Testing
 
 struct URLSessionHTTPValidationTests {
-    @Test("V1: Default reporting preserves the existing HTTP status mapping", arguments: [
+    private static let statusMapping: [(Int, ApiErrors)] = [
         (199, ApiErrors.undefined),
         (300, ApiErrors.undefined),
         (400, ApiErrors.invalidBody),
@@ -21,7 +21,9 @@ struct URLSessionHTTPValidationTests {
         (503, ApiErrors.serverError),
         (599, ApiErrors.serverError),
         (600, ApiErrors.undefined)
-    ])
+    ]
+
+    @Test("V1: Default reporting preserves the existing HTTP status mapping", arguments: statusMapping)
     func mapsHTTPFailures(status: Int, expected: ApiErrors) async throws {
         let body = Data(#"{"code":"name_required"}"#.utf8)
         let transport = try LocalTransport([.http(status: status, data: body)])
