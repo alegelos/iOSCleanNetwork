@@ -95,9 +95,11 @@ the default `.main` bundle with `.module`.
 contains six XCTest cases. Two inspect `try setup.request` for the URL, method,
 headers and body. Two run the real provider with `MockedURLSession()` and
 compare the complete Domain value, the recorded request and the invocation
-counts. The POST test also checks the body bytes. A planned HTTP 500 exercises
-the provider and its error propagation. An injected spy error stops the call
-before it reaches the provider.
+counts. The POST test also checks the body bytes. A planned HTTP 500 reaches
+the caller as a typed error with the original status and body. An injected
+spy error stops the call before it reaches the provider.
+[ProviderFailureMappingTests.swift](skills/ioscleannetwork/assets/UserExample/Tests/UserExampleTests/Data/Providers/ProviderFailureMappingTests.swift)
+adds seven error mapping tests for a total of thirteen.
 
 `UserExampleServiceProviderSpy` exposes the feature spy as `service.user`.
 Its strict XCTest assertion adds repeated expectations and checks every
@@ -143,6 +145,9 @@ By default, non-2xx HTTP responses throw the existing `ApiErrors` values.
 Consumers that need the status code and the error body can set the Setup's
 `failureReporting` to `.httpFailure`. Catch `HttpFailure` to read `statusCode`,
 `body`, `response` (including headers) and the corresponding `apiError`.
+
+The integration pattern uses a module protocol to select `.httpFailure` for
+all its Setups. Providers expose a single typed error to callers.
 
 The current `HttpMethod` cases are GET, POST, PUT, PATCH and DELETE. Inspect the installed
 SDK before requesting other verbs. Decoder configuration, empty responses and

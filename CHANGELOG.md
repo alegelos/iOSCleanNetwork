@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.1 — 2026-12-29
+
+**Changed**
+
+- Use one typed provider error per module in the skill, guide and User example.
+  Map failures in a shared initializer and restrict spy failures to that type.
+- Select `.httpFailure` through the module's Setup protocol. Test the HTTP 500
+  status and body and cover all seven error mapping branches.
+- Preserve the error type callers handle during migrations. Decode an existing
+  model directly when the host already decodes the same response and every
+  field maps one to one.
+
+**Note**
+
+- The SDK's `Sources/` are unchanged. The example still accepts SDK 1.1.0.
+
 ## 1.1.0 — 2026-12-29
 
 **Added**

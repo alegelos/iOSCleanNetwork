@@ -55,10 +55,10 @@ same request with `/cleannetwork:ioscleannetwork` instead of
 
 ### Update an existing GitHub installation
 
-Use CleanNetwork **0.5.0** for the iOS **1.1.0** skill. The new example and
-its request and response tests require iOSCleanNetwork **1.1.0** or later.
-Update your SwiftPM dependency separately. To update the plugin, refresh the
-GitHub marketplace in the client you use.
+Use CleanNetwork **0.5.1** for the iOS **1.1.1** skill. The example uses
+typed provider errors and checks the HTTP status and body. It still works
+with iOSCleanNetwork **1.1.0**. To update the plugin, refresh the GitHub
+marketplace in your client. Manage your SwiftPM dependency separately.
 
 **Codex**
 
@@ -139,8 +139,8 @@ location. Commit a project installation when the team should share it. Claude
 cloud project threads use account-enabled skills instead of repository skills;
 see its documentation for that distinct workflow.
 
-Download `ioscleannetwork-skill-1.1.0.zip` from
-[release 1.1.0](https://github.com/alegelos/iOSCleanNetwork/releases/tag/1.1.0). Extract
+Download `ioscleannetwork-skill-1.1.1.zip` from
+[release 1.1.1](https://github.com/alegelos/iOSCleanNetwork/releases/tag/1.1.1). Extract
 it to a temporary directory and move the complete `ioscleannetwork` folder into
 one of the locations above, without merging it into an older installation. Keep
 `SKILL.md`, `references/`, `assets/` and `agents/` together. The SDK dependency is
@@ -211,10 +211,11 @@ when you want an in-place integration. Examples alone do not prove that a field
 is always present; use the API contract for required/optional fields.
 
 Expect the skill's fixed structure inside the project's targets, with nested
-DTOs, a Domain protocol, a service Setup and provider, JSON fixtures, both
-spies and XCTest tests. A new endpoint is wired through composition. For an
-existing call, the agent compares failure handling before switching callers
-and reports any unwired provider, missing dependency or unverified behavior.
+DTOs where the pattern needs them, a Domain protocol, one typed provider error
+per module, a service Setup and provider, JSON fixtures, both spies and XCTest
+tests. A new endpoint is wired through composition. For an existing call, the
+agent compares failure handling before switching callers and reports any
+unwired provider, missing dependency or unverified behavior.
 
 Use a ZIP when you request a standalone file deliverable. When working in a
 checkout, the deliverable is the implemented and validated change in that
