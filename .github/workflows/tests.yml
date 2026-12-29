@@ -42,9 +42,22 @@ jobs:
       - name: Test SDK
         run: swift test --triple "$(uname -m)-apple-macosx14.0"
       - name: Build both products for iOS Simulator
-        run: swift build --triple "$(uname -m)-apple-ios15.0-simulator" --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)"
+        # SwiftPM 6.0 needs the simulator platform's developer frameworks
+        # on its search path when cross-compiling the Testing import.
+        run: |
+          platform="$(xcrun --sdk iphonesimulator --show-sdk-platform-path)"
+          swift build --triple "$(uname -m)-apple-ios15.0-simulator" \
+            --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+            -Xswiftc "-F$platform/Developer/Library/Frameworks"
       - name: Build and test UserExample
         run: |
           export IOS_CLEAN_NETWORK_PATH="$PWD"
           swift build --package-path skills/ioscleannetwork/assets/UserExample --triple "$(uname -m)-apple-macosx14.0"
           swift test --package-path skills/ioscleannetwork/assets/UserExample --triple "$(uname -m)-apple-macosx14.0"
+      - name: Build the consumer's iOS tests with Xcode
+        run: |
+          export IOS_CLEAN_NETWORK_PATH="$PWD"
+          cd skills/ioscleannetwork/assets/UserExample
+          xcodebuild build-for-testing -scheme UserExample \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/UserExample"

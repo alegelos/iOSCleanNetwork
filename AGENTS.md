@@ -41,6 +41,11 @@ If necessary, choose Xcode per command with `DEVELOPER_DIR` rather than changing
 the user's global developer directory. These tests use fictional fixtures and
 have no production access.
 
+When cross-compiling for the iOS simulator with SwiftPM 6.0, use the
+simulator platform's developer framework search path as shown in
+`.github/workflows/tests.yml`. The testing product imports Swift Testing.
+Also build the example's iOS tests with Xcode to check normal client linkage.
+
 For guidance or example changes, also review API/version claims, Markdown links,
 the skill description's scope and a standalone installation. For substantive
 skill changes, exercise a realistic integration request in a temporary consumer

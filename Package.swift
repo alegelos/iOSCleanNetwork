@@ -25,7 +25,10 @@ let package = Package(
         ),
         .target(
             name: "iOSCleanNetworkTesting",
-            dependencies: ["iOSCleanNetwork"]
+            dependencies: ["iOSCleanNetwork"],
+            linkerSettings: [
+                .linkedFramework("Testing", .when(platforms: [.iOS]))
+            ]
         ),
         .testTarget(
             name: "iOSCleanNetworkTests",
